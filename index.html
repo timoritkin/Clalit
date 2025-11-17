@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>מערכת הודעות למטופלים</title>
+<style>
+  body {
+    font-family: "Heebo", Arial, sans-serif;
+    background: #e9ecef;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .container {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    max-width: 450px;
+    width: 100%;
+    transition: all 0.3s ease;
+  }
+
+  h2 {
+    text-align: center;
+    color: #0078d7;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+  }
+
+  label {
+    font-weight: 600;
+    margin-top: 15px;
+    display: block;
+  }
+
+  .phone-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  textarea {
+    height: 160px;
+    resize: none;
+    background-color: #f4f6f8;
+    font-family: inherit;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  button {
+    padding: 12px;
+    font-weight: bold;
+    font-size: 1rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #generate {
+    background-color: #6c757d;
+    color: white;
+  }
+  #generate:hover {
+    background-color: #5a6268;
+  }
+
+  #copyText {
+    background-color: #17a2b8;
+    color: white;
+  }
+  #copyText:hover {
+    background-color: #138496;
+  }
+
+  #sendWhatsApp {
+    background-color: #25d366;
+    color: white;
+  }
+  #sendWhatsApp:hover {
+    background-color: #1da851;
+  }
+
+  #sendSMS {
+    background-color: #007bff;
+    color: white;
+  }
+  #sendSMS:hover {
+    background-color: #0069d9;
+  }
+
+  #deletePhone {
+    background-color: #dc3545;
+    color: white;
+    padding: 10px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #deletePhone:hover {
+    background-color: #bb2d3b;
+  }
+
+  #preview {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    background-color: #f4f6f8;
+    font-size: 0.95rem;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: #777;
+  }
+
+  .copy-notification {
+    position: fixed;
+    top: 20px;
+    right: 50%;
+    transform: translateX(50%);
+    background-color: #28a745;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-weight: bold;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .copy-notification.show {
+    opacity: 1;
+  }
+
+  @media(max-width: 480px) {
+    .container {
+      padding: 20px;
+      border-radius: 15px;
+    }
+    button {
+      font-size: 0.95rem;
+      padding: 10px;
+    }
+    .phone-field {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #deletePhone {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="copyNotification" class="copy-notification">✓ הטקסט הועתק ללוח!</div>
+
+<div class="container">
+  <h2>מערכת הודעות למטופלים</h2>
+
+  <label for="phone">מספר טלפון (ללא הקידומת +972)</label>
+  <div class="phone-field">
+    <input type="tel" id="phone" placeholder="לדוגמה: 501234567" />
+    <button id="deletePhone">מחק מספר</button>
+  </div>
+
+  <label for="messageType">בחר סוג הודעה:</label>
+  <select id="messageType">
+    <option value="1">הודעת תור חדש</option>
+    <option value="2">תזכורת תור</option>
+    <option value="3">לא ענינו לשיחה</option>
+    <option value="4">מה שם ותעודת זהות</option>
+  </select>
+
+  <div id="dateTimeFields">
+    <label for="date">תאריך:</label>
+    <input type="date" id="date" />
+    <label for="time">שעה:</label>
+    <input type="time" id="time" />
+  </div>
+
+  <textarea id="preview" readonly placeholder="הודעה תופיע כאן לפני שליחה..."></textarea>
+
+  <div class="actions">
+    <button id="generate">צור הודעה</button>
+    <button id="copyText">📋 העתק טקסט</button>
+    <button id="sendWhatsApp">שלח בוואטסאפ</button>
+    <button id="sendSMS">שלח ב-SMS</button>
+  </div>
+
+  <footer>נוצר על ידי ד"ר נינה - כלי הודעות ללקוחות 💚</footer>
+</div>
+
+<script>
+const phoneInput = document.getElementById("phone");
+const messageType = document.getElementById("messageType");
+const dateInput = document.getElementById("date");
+const timeInput = document.getElementById("time");
+const dateTimeFields = document.getElementById("dateTimeFields");
+const preview = document.getElementById("preview");
+const deletePhoneBtn = document.getElementById("deletePhone");
+const copyNotification = document.getElementById("copyNotification");
+
+// Toggle date/time fields
+messageType.addEventListener("change", () => {
+  const hideFields = messageType.value === "3" || messageType.value === "4";
+  dateTimeFields.style.display = hideFields ? "none" : "block";
+});
+
+function formatDate(dateStr) {
+  if(!dateStr) return "";
+  const date = new Date(dateStr);
+  return date.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function buildMessage() {
+  const type = messageType.value;
+  const time = timeInput.value;
+  const date = dateInput.value;
+
+  if(type === "1") {
+    return `שלום רב,
+תואם לכם תור לד"ר נינה אזרוב:
+*תאריך: ${formatDate(date)}*
+*שעה: ${time}*
+
+עלות הביקור: 150 ש״ח (דרך כללית מושלם)
+עדיף להביא מזומן.
+
+כתובת המרפאה:
+אשל מדיקל סנטר, קומה 1
+*רחוב לישנסקי 27, ראשון לציון (קניוכל)*
+
+לנוחיותכם, מצורף לינק ל-WAZE לחניון:
+https://waze.com/ul/hsv8wp0eyc
+
+*❗ במקרה שאינכם יכולים להגיע, נבקש להודיע על כך מראש.*`;
+  } else if(type === "2") {
+    return `בוקר טוב 🌞
+זוהי תזכורת תור למחר בשעה ${time}
+נא אשרו הגעתכם *בהודעה חוזרת*.`;
+  } else if(type === "3") {
+    return `שלום,
+פניתם לקביעת תורים לד"ר אזרוב נינה, מומחית רפואת ריאות, דרך כללית מושלם.
+מצטערים שלא הצלחנו לענות לשיחה שלך קודם.
+תוכל/י לקבוע תור בכמה דרכים:
+✅ להמשיך להתכתב איתנו כאן בוואטסאפ ונטפל בקביעת התור
+📞 אם מעדיפים שנחזור אליכם טלפונית - אנא ציינו זאת בהודעה
+💻 להיכנס לאתר האינטרנט ולקבוע תור בעצמכם:
+https://www.doctorim.co.il/s/doctor-809/%D7%93%D7%A8-%D7%A0%D7%99%D7%A0%D7%94-%D7%90%D7%96%D7%A8%D7%95%D7%91/%D7%9E%D7%97%D7%9C%D7%95%D7%AA-%D7%A8%D7%99%D7%90%D7%94
+נשמח לעזור! 🙏`;
+  } else {
+    return "מה שם ותעודת זהות?";
+  }
+}
+
+function formatPhone(number) {
+  number = number.replace(/\D/g,"");
+  if(number.startsWith("0")) number = number.substring(1);
+  return `972${number}`;
+}
+
+function showCopyNotification() {
+  copyNotification.classList.add("show");
+  setTimeout(() => {
+    copyNotification.classList.remove("show");
+  }, 2000);
+}
+
+document.getElementById("generate").addEventListener("click", () => {
+  preview.value = buildMessage();
+});
+
+document.getElementById("copyText").addEventListener("click", async () => {
+  const text = preview.value || buildMessage();
+  if(!text || text === "הודעה תופיע כאן לפני שליחה...") {
+    preview.value = buildMessage();
+    return;
+  }
+  
+  try {
+    await navigator.clipboard.writeText(text);
+    showCopyNotification();
+  } catch (err) {
+    // Fallback for older browsers
+    preview.select();
+    document.execCommand("copy");
+    showCopyNotification();
+  }
+});
+
+document.getElementById("sendWhatsApp").addEventListener("click", () => {
+  const phone = phoneInput.value.trim();
+  if(!phone) return alert("אנא הזן מספר טלפון.");
+  const message = encodeURIComponent(buildMessage());
+  const formattedPhone = formatPhone(phone);
+  window.open(`https://wa.me/${formattedPhone}?text=${message}`, "_blank");
+});
+
+document.getElementById("sendSMS").addEventListener("click", () => {
+  const phone = phoneInput.value.trim();
+  if(!phone) return alert("אנא הזן מספר טלפון.");
+  const message = encodeURIComponent(buildMessage());
+  const formattedPhone = formatPhone(phone);
+  window.location.href = `sms:+${formattedPhone}?body=${message}`;
+});
+
+// Delete phone number
+deletePhoneBtn.addEventListener("click", () => {
+  phoneInput.value = "";
+  phoneInput.style.transition = "all 0.3s ease";
+  phoneInput.style.backgroundColor = "#ffecec";
+  setTimeout(() => {
+    phoneInput.style.backgroundColor = "";
+  }, 400);
+});
+</script>
+</body>
+</html>
